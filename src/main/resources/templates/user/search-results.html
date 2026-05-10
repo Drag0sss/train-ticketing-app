@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Siemens Rail - Search Results</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+    <style>
+        body {
+            background: linear-gradient(135deg, #0a0a0a 0%, #1a1a1a 100%);
+            color: #e0e0e0;
+            padding: 30px 20px;
+            min-height: 100vh;
+            font-family: 'Segoe UI', sans-serif;
+        }
+        .header-card, .content-card, .transfer-card {
+            background-color: #1a1a1a;
+            border: 1px solid #2a2a2a;
+            border-radius: 12px;
+            padding: 20px 25px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+        }
+        .text-info { color: #00b8b8 !important; }
+
+        .timeline-wrapper {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: relative;
+            padding: 40px 0;
+        }
+        .timeline-line {
+            position: absolute;
+            height: 2px;
+            background: #333;
+            top: 50%;
+            left: 50px;
+            right: 50px;
+            z-index: 1;
+            transform: translateY(-20px);
+        }
+        .step {
+            text-align: center;
+            z-index: 2;
+            width: 120px;
+        }
+        .dot {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: #242424;
+            border: 2px solid #00b8b8;
+            line-height: 36px;
+            margin: 0 auto 10px;
+            font-weight: bold;
+            color: #00b8b8;
+        }
+        .dot.transfer { border-color: #ffc107; color: #ffc107; }
+        .train-label {
+            background: #242424;
+            border: 1px solid #333;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            color: #00b8b8;
+        }
+        .small.text-muted {
+            color: #ffffff !important;
+            font-weight: 500;
+            opacity: 0.9;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.8);
+            display: block;
+            margin-top: 5px;
+        }
+
+        .step .fw-bold {
+            color: #ffffff;
+            font-size: 1.1rem;
+            letter-spacing: 0.5px;
+        }
+
+        .text-warning {
+            color: #ffca28 !important;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.5);
+        }
+
+        .table {
+            color: #e0e0e0 !important;
+            margin: 0;
+            --bs-table-bg: transparent;
+            border-color: #333;
+        }
+
+        .table tbody td {
+            background-color: #1a1a1a !important;
+            border-bottom: 1px solid #2a2a2a !important;
+            color: #e0e0e0 !important;
+        }
+
+        .table thead th {
+            background-color: #242424 !important;
+            color: #888 !important;
+            border-bottom: 1px solid #333 !important;
+            text-transform: uppercase;
+        }
+
+        .table-hover tbody tr:hover td {
+            background-color: #222 !important;
+            color: #00b8b8 !important;
+        }
+    </style>
+</head>
+<body class="container">
+
+<div class="header-card d-flex justify-content-between align-items-center">
+    <h2>Trains to <span class="text-info" th:text="${to}"></span></h2>
+    <a href="/" class="btn btn-outline-secondary">New Search</a>
+</div>
+
+<div th:if="${!#lists.isEmpty(trains)}" class="content-card">
+    <table class="table table-hover align-middle">
+        <thead>
+        <tr>
+            <th>TRAIN ID</th>
+            <th>SEATS AVAILABLE</th>
+            <th>STATUS</th>
+            <th>ACTION</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="train : ${trains}">
+            <td th:text="${train.id}" class="fw-bold text-info"></td>
+            <td th:text="${train.availableSeats}"></td>
+            <td>
+                    <span th:class="${train.delayed ? 'badge bg-danger' : 'badge bg-success'}"
+                          th:text="${train.delayed ? 'DELAYED' : 'ON TIME'}"></span>
+            </td>
+            <td>
+                <a th:href="@{'/book/' + ${train.id}(from=${from}, to=${to})}" class="btn btn-success">Book Now</a>
+            </td>
+        </tr>
+        </tbody>
+    </table>
+</div>
+
+<div th:if="${#lists.isEmpty(trains) and hasTransfer}" class="transfer-card text-center">
+    <h4 class="text-info mb-4">Recommended Journey with Transfer</h4>
+
+    <div class="timeline-wrapper">
+        <div class="timeline-line"></div>
+
+        <div class="step">
+            <div class="dot">A</div>
+            <div class="fw-bold" th:text="${from}"></div>
+            <div class="small text-muted">Departure</div>
+        </div>
+
+        <div class="step">
+            <span class="train-label" th:text="'Train ' + ${firstTrain}"></span>
+        </div>
+
+        <div class="step">
+            <div class="dot transfer">!</div>
+            <div class="fw-bold text-warning" th:text="${transferCity}"></div>
+            <div class="small text-muted">Change Train</div>
+        </div>
+
+        <div class="step">
+            <span class="train-label" th:text="'Train ' + ${secondTrain}"></span>
+        </div>
+
+        <div class="step">
+            <div class="dot">B</div>
+            <div class="fw-bold" th:text="${to}"></div>
+            <div class="small text-muted">Arrival</div>
+        </div>
+    </div>
+
+    <div class="mt-4 p-3 border-top border-secondary small text-muted">
+        <i class="bi bi-info-circle"></i> Please note that you need to purchase separate tickets for each segment at the transfer station.
+    </div>
+</div>
+
+<div th:if="${#lists.isEmpty(trains) and !hasTransfer}" class="header-card text-center py-5">
+    <h4 class="text-danger mb-3">No Connection Found</h4>
+    <p class="text-secondary">We couldn't find any direct or connecting routes between <span class="text-white" th:text="${from}"></span> and <span class="text-white" th:text="${to}"></span>.</p>
+    <a href="/" class="btn btn-outline-info mt-3">Try Different Stations</a>
+</div>
+
+</body>
+</html>

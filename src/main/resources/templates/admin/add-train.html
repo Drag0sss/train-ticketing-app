@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Add Train</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+    <style>
+        body {
+            background: linear-gradient(135deg, #0a0a0a 0%, #1a1a1a 100%);
+            color: #e0e0e0;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        .card {
+            background-color: #1a1a1a;
+            border: 1px solid #2a2a2a;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.4);
+            max-width: 450px;
+            width: 100%;
+        }
+        h3 {
+            color: #00b8b8;
+            font-weight: 600;
+            font-size: 1.5rem;
+            margin-bottom: 20px;
+        }
+        label {
+            color: #888;
+            font-size: 0.75rem;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+            margin-bottom: 6px;
+            display: block;
+        }
+        .form-control {
+            background-color: #242424;
+            border: 1px solid #333;
+            color: #e0e0e0;
+            padding: 10px 12px;
+            margin-bottom: 15px;
+            border-radius: 6px;
+            transition: all 0.2s;
+        }
+        .form-control::placeholder {
+            color: #666;
+        }
+        .form-control:focus {
+            background-color: #2a2a2a;
+            border-color: #00b8b8;
+            color: #e0e0e0;
+            box-shadow: 0 0 0 2px rgba(0, 184, 184, 0.1);
+            outline: none;
+        }
+        .btn-success {
+            background-color: #00b8b8;
+            border: none;
+            padding: 11px;
+            font-weight: 600;
+            margin-top: 10px;
+            border-radius: 6px;
+            transition: all 0.2s;
+        }
+        .btn-success:hover {
+            background-color: #009999;
+            transform: translateY(-1px);
+        }
+        .btn-link {
+            color: #777;
+            text-decoration: none;
+            font-size: 0.9rem;
+            transition: color 0.2s;
+        }
+        .btn-link:hover {
+            color: #00b8b8;
+        }
+    </style>
+</head>
+<body>
+<div class="card text-center">
+    <h3>Add New Train</h3>
+    <form th:action="@{/admin/train/save}" method="post" class="text-start">
+        <label>TRAIN IDENTIFIER</label>
+        <input type="text" name="trainId" class="form-control" placeholder="e.g. IR1580" required>
+
+        <div class="mb-3">
+            <label class="form-label small text-muted">ROUTE CODE</label>
+            <select name="routeId" class="form-select bg-dark text-white border-secondary" required>
+                <option value="" disabled selected>Select a route...</option>
+                <option th:each="route : ${routes}"
+                        th:value="${route.id}"
+                        th:text="${route.id + ' (' + route.stations[0].name + ' - ' + route.stations[route.stations.size()-1].name + ')'}">
+                </option>
+            </select>
+        </div>
+        <label>TOTAL CAPACITY</label>
+        <input type="number" name="totalSeats" class="form-control" value="100" min="10" required>
+
+        <button type="submit" class="btn btn-success w-100">SAVE TRAIN</button>
+    </form>
+    <a href="/admin/dashboard" class="btn btn-link w-100 mt-2">Cancel</a>
+</div>
+</body>
+</html>
